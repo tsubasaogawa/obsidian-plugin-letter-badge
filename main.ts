@@ -1,4 +1,4 @@
-import { App, Plugin, PluginSettingTab, Setting, SettingDefinitionItem } from "obsidian";
+import { App, Plugin, PluginSettingTab, Setting } from "obsidian";
 
 // Minimal typings for the parts of @electron/remote this plugin uses.
 // Obsidian ships @electron/remote at runtime, so it is not bundled.
@@ -127,7 +127,7 @@ function isHexColor(value: unknown): value is string {
 }
 
 function renderBadge(letter: string, color: string, sizeRatio: number): string | null {
-	const canvas = document.createDocumentFragment().createEl("canvas");
+	const canvas = createEl("canvas");
 	canvas.width = CANVAS_SIZE;
 	canvas.height = CANVAS_SIZE;
 	const ctx = canvas.getContext("2d");
@@ -170,67 +170,6 @@ class LetterBadgeSettingTab extends PluginSettingTab {
 	constructor(app: App, plugin: LetterBadgePlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
-	}
-
-	getSettingDefinitions(): SettingDefinitionItem[] {
-		return [
-			{
-				name: "Letter",
-				desc: "The first character shown on the badge. Leave empty to use the first letter of the vault name.",
-				control: {
-					type: "text",
-					key: "letter",
-					defaultValue: DEFAULT_SETTINGS.letter,
-					placeholder: this.plugin.defaultLetter(),
-				},
-			},
-			{
-				name: "Background color",
-				control: {
-					type: "color",
-					key: "color",
-					defaultValue: DEFAULT_SETTINGS.color,
-				},
-			},
-			{
-				name: "Letter size",
-				control: {
-					type: "dropdown",
-					key: "size",
-					defaultValue: DEFAULT_SETTINGS.size,
-					options: { small: "Small", medium: "Medium", large: "Large" },
-				},
-			},
-		];
-	}
-
-	async setControlValue(key: string, value: unknown): Promise<void> {
-		switch (key) {
-			case "letter":
-				if (typeof value !== "string") {
-					throw new Error("Invalid letter value");
-				}
-				this.plugin.settings.letter = firstChar(value.trim());
-				break;
-			case "color":
-				if (!isHexColor(value)) {
-					throw new Error("Invalid background color");
-				}
-				this.plugin.settings.color = value;
-				break;
-			case "size":
-				if (!isLetterSize(value)) {
-					throw new Error(`Invalid letter size: ${value}`);
-				}
-				this.plugin.settings.size = value;
-				break;
-			default:
-				await super.setControlValue(key, value);
-				this.plugin.updateBadge();
-				return;
-		}
-
-		await this.save();
 	}
 
 	display(): void {
